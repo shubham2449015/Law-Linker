@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know Criminal (Fictional Educational Demo) | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .sample-chip {
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--navy-800);
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .sample-chip:hover {
+      border-color: var(--gold-500);
+      background: var(--gold-100);
+    }
+    .demo-record-card {
+      border-left: 4px solid var(--warning);
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-warning mb-1">
+          <i class="fa-solid fa-graduation-cap"></i> FICTIONAL EDUCATIONAL DEMO
+        </span>
+        <h1>Know Criminal — Demo Search</h1>
+        <p>
+          An educational search demonstration connected to MongoDB using <strong>100% fictional placeholder records</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="max-width:900px;">
+        <div class="alert alert-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>IMPORTANT DISCLAIMER:</strong> This is a <strong>fictional educational demo</strong>,
+            NOT an actual criminal background verification service. All entries stored in the demo database
+            are completely fabricated placeholders and do <strong>not</strong> represent any real person.
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <h2 style="font-size:1.35rem;" class="mb-1">Search Fictional Demo Records</h2>
+          <p class="text-muted mb-2" style="font-size:0.9rem;">
+            Search by fictional sample name, demo case number, or keyword (minimum 2 characters).
+          </p>
+
+          <form id="criminal-search-form" class="flex-gap" style="align-items:stretch;">
+            <input
+              type="text"
+              id="criminal-query"
+              class="form-control"
+              style="flex:1;min-width:220px;"
+              placeholder="Try: Sample Person, Demo Citizen, or DEMO-CASE..."
+              required
+              minlength="2"
+            />
+            <button type="submit" id="criminal-search-btn" class="btn btn-primary">
+              <i class="fa-solid fa-magnifying-glass"></i> Search Demo DB
+            </button>
+          </form>
+
+          <div class="mt-2">
+            <span class="text-muted" style="font-size:0.82rem;display:block;margin-bottom:0.4rem;">
+              Try a fictional sample entry:
+            </span>
+            <div id="sample-chips" class="flex-gap">
+              <span class="text-muted" style="font-size:0.82rem;">Loading sample names...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="search-results">
+          <div class="empty-state">
+            <i class="fa-solid fa-database"></i>
+            <h3>Ready to Search Fictional Demo Data</h3>
+            <p>Enter a name above or click one of the fictional sample chips to test the MongoDB search API.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const { apiRequest, escapeHtml, formatDate, setButtonLoading } = window.LawLinkerAPI;
+
+      const form = document.getElementById('criminal-search-form');
+      const queryInput = document.getElementById('criminal-query');
+      const searchBtn = document.getElementById('criminal-search-btn');
+      const resultsEl = document.getElementById('search-results');
+      const chipsEl = document.getElementById('sample-chips');
+
+      async function loadSamples() {
+        try {
+          const data = await apiRequest('/criminals/samples');
+          const samples = data.samples || [];
+          if (samples.length === 0) {
+            chipsEl.innerHTML = `<span class="text-muted" style="font-size:0.82rem;">No demo samples seeded yet (run <code>npm run seed</code> in backend).</span>`;
+            return;
+          }
+          chipsEl.innerHTML = samples
+            .map(
+              (s) =>
+                `<button type="button" class="sample-chip" data-name="${escapeHtml(s.name)}">${escapeHtml(s.name)}</button>`
+            )
+            .join('');
+
+          chipsEl.querySelectorAll('.sample-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              queryInput.value = chip.dataset.name;
+              runSearch(chip.dataset.name);
+            });
+          });
+        } catch {
+          chipsEl.innerHTML = `<span class="text-muted" style="font-size:0.82rem;">Start the backend server to view sample demo names.</span>`;
+        }
+      }
+
+      async function runSearch(name) {
+        const trimmed = name.trim();
+        if (trimmed.length < 2) {
+          resultsEl.innerHTML = `
+            <div class="alert alert-warning">
+              <i class="fa-solid fa-circle-info"></i>
+              <div>Please enter at least 2 characters to search the fictional demo database.</div>
+            </div>`;
+          return;
+        }
+
+        resultsEl.innerHTML = `
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Searching fictional demo records...</p>
+          </div>`;
+        setButtonLoading(searchBtn, true, 'Searching...');
+
+        try {
+          const data = await apiRequest(`/criminals/search?name=${encodeURIComponent(trimmed)}`);
+          const records = data.records || [];
+
+          if (records.length === 0) {
+            resultsEl.innerHTML = `
+              <div class="empty-state">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h3>No Fictional Demo Records Found</h3>
+                <p>No fabricated demo entries matched <strong>“${escapeHtml(trimmed)}”</strong>.</p>
+                <p class="mt-1" style="font-size:0.82rem;">
+                  Reminder: This is an educational demo database and does not verify real criminal histories.
+                </p>
+              </div>`;
+            return;
+          }
+
+          resultsEl.innerHTML = `
+            <p class="text-muted mb-2" style="font-size:0.9rem;">
+              Found <strong>${records.length}</strong> fictional demo entr${records.length === 1 ? 'y' : 'ies'} for “${escapeHtml(trimmed)}”.
+            </p>
+            ${records
+              .map(
+                (r) => `
+              <article class="card demo-record-card mb-2">
+                <div class="flex-between mb-1">
+                  <div>
+                    <h3 style="font-size:1.2rem;">${escapeHtml(r.name)}</h3>
+                    <span class="text-muted" style="font-size:0.82rem;">Case Ref: <code>${escapeHtml(r.caseNumber)}</code></span>
+                  </div>
+                  <div class="flex-gap">
+                    <span class="badge badge-warning">FICTIONAL DEMO</span>
+                    <span class="badge badge-navy">${escapeHtml(r.status)}</span>
+                  </div>
+                </div>
+
+                <div class="grid-2 mt-2" style="font-size:0.9rem;">
+                  <div><strong>Simulated Offense:</strong> ${escapeHtml(r.crime)}</div>
+                  <div><strong>Reference:</strong> ${escapeHtml(r.section || 'Fictional Section')}</div>
+                  <div><strong>Demo Date:</strong> ${formatDate(r.date)}</div>
+                  <div><strong>Location:</strong> ${escapeHtml(r.location || 'Fictional')}</div>
+                </div>
+
+                <p class="mt-2" style="font-size:0.88rem;color:var(--slate-600);">
+                  ${escapeHtml(r.summary)}
+                </p>
+              </article>`
+              )
+              .join('')}`;
+        } catch (err) {
+          resultsEl.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>${escapeHtml(err.message)}</div>
+            </div>`;
+        } finally {
+          setButtonLoading(searchBtn, false);
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch(queryInput.value);
+      });
+
+      loadSamples();
+    })();
+  </script>
+</body>
+</html>

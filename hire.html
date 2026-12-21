@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a Lawyer | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container flex-between">
+        <div>
+          <h1>Find a Lawyer</h1>
+          <p>Search and filter advocate profiles by name, specialization, and location to schedule a demo consultation.</p>
+        </div>
+        <a href="add_lawyer.html" class="btn btn-gold">
+          <i class="fa-solid fa-plus"></i> Add Lawyer Profile (Demo)
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="alert alert-warning">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <strong>Demo Directory Notice:</strong> The lawyer profiles listed below are
+            <strong>fictional sample records</strong> stored in MongoDB for demonstration purposes.
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <form id="filter-form" class="filter-bar">
+          <div>
+            <label class="form-label" for="search-input">Search by Name or Keyword</label>
+            <input type="text" id="search-input" class="form-control" placeholder="e.g. Ananya, Cyber, Mumbai..." />
+          </div>
+
+          <div>
+            <label class="form-label" for="specialization-filter">Specialization</label>
+            <select id="specialization-filter" class="form-control">
+              <option value="">All Specializations</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label" for="location-filter">Location</label>
+            <select id="location-filter" class="form-control">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label" for="sort-filter">Sort By</label>
+            <select id="sort-filter" class="form-control">
+              <option value="">Featured</option>
+              <option value="fee_asc">Fee: Low to High</option>
+              <option value="fee_desc">Fee: High to Low</option>
+              <option value="exp_desc">Experience: High to Low</option>
+              <option value="rating_desc">Top Rated</option>
+            </select>
+          </div>
+
+          <div class="flex-gap">
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-filter"></i> Apply
+            </button>
+            <button type="button" id="reset-filters" class="btn btn-outline">Reset</button>
+          </div>
+        </form>
+
+        <div class="flex-between mb-2">
+          <p class="text-muted" id="results-count" style="font-size:0.9rem;">Loading directory...</p>
+        </div>
+
+        <div id="lawyers-grid" class="grid-3">
+          <div class="loading-state" style="grid-column:1 / -1;">
+            <div class="spinner"></div>
+            <p>Loading lawyers from database...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const { apiRequest, escapeHtml, formatCurrency, getInitials, getQueryParam, renderStatusBadge } =
+        window.LawLinkerAPI;
+
+      const form = document.getElementById('filter-form');
+      const searchInput = document.getElementById('search-input');
+      const specSelect = document.getElementById('specialization-filter');
+      const locSelect = document.getElementById('location-filter');
+      const sortSelect = document.getElementById('sort-filter');
+      const resetBtn = document.getElementById('reset-filters');
+      const countEl = document.getElementById('results-count');
+      const grid = document.getElementById('lawyers-grid');
+
+      async function loadFilterOptions() {
+        try {
+          const data = await apiRequest('/lawyers/filters');
+          (data.specializations || []).forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            specSelect.appendChild(opt);
+          });
+          (data.locations || []).forEach((l) => {
+            const opt = document.createElement('option');
+            opt.value = l;
+            opt.textContent = l;
+            locSelect.appendChild(opt);
+          });
+
+          const qSpec = getQueryParam('specialization');
+          const qLoc = getQueryParam('location');
+          if (qSpec) specSelect.value = qSpec;
+          if (qLoc) locSelect.value = qLoc;
+        } catch {
+          // Silently ignore; search still works
+        }
+      }
+
+      async function loadLawyers() {
+        grid.innerHTML = `
+          <div class="loading-state" style="grid-column:1 / -1;">
+            <div class="spinner"></div>
+            <p>Searching lawyers...</p>
+          </div>`;
+
+        const params = new URLSearchParams();
+        if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+        if (specSelect.value) params.set('specialization', specSelect.value);
+        if (locSelect.value) params.set('location', locSelect.value);
+        if (sortSelect.value) params.set('sort', sortSelect.value);
+
+        try {
+          const data = await apiRequest(`/lawyers${params.toString() ? `?${params.toString()}` : ''}`);
+          const lawyers = data.lawyers || [];
+          countEl.textContent = `Showing ${lawyers.length} demo lawyer profile${lawyers.length === 1 ? '' : 's'}`;
+
+          if (lawyers.length === 0) {
+            grid.innerHTML = `
+              <div class="empty-state" style="grid-column:1 / -1;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h3>No matching lawyers found</h3>
+                <p>Try clearing your search or choosing a different specialization or city.</p>
+              </div>`;
+            return;
+          }
+
+          grid.innerHTML = lawyers
+            .map(
+              (lawyer) => `
+              <article class="card card-hover lawyer-card">
+                <div class="lawyer-card-top">
+                  <div class="lawyer-avatar">${escapeHtml(getInitials(lawyer.name))}</div>
+                  <div>
+                    <h3 style="font-size:1.12rem;">${escapeHtml(lawyer.name)}</h3>
+                    <div class="flex-gap mt-1">
+                      <span class="badge badge-gold">${escapeHtml(lawyer.specialization)}</span>
+                      ${renderStatusBadge(lawyer.verificationStatus || 'demo_verified')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lawyer-meta">
+                  <span><i class="fa-solid fa-graduation-cap"></i> ${escapeHtml(lawyer.qualification)}</span>
+                  <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(lawyer.location)}</span>
+                  <span><i class="fa-solid fa-briefcase"></i> ${escapeHtml(lawyer.experienceYears)} years experience</span>
+                  <span><i class="fa-solid fa-star"></i> ${escapeHtml(lawyer.rating)} / 5 &middot; ${escapeHtml(lawyer.casesHandled || 0)} demo cases</span>
+                </div>
+
+                <div class="lawyer-card-footer">
+                  <div class="fee-tag">${formatCurrency(lawyer.consultationFee)} <small>/ consultation</small></div>
+                  <a href="lawyer-detail.html?id=${encodeURIComponent(lawyer._id)}" class="btn btn-primary btn-sm">
+                    View &amp; Book <i class="fa-solid fa-arrow-right"></i>
+                  </a>
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        } catch (err) {
+          countEl.textContent = 'Unable to load directory';
+          grid.innerHTML = `
+            <div class="alert alert-danger" style="grid-column:1 / -1;">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>${escapeHtml(err.message)}</div>
+            </div>`;
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        loadLawyers();
+      });
+
+      specSelect.addEventListener('change', loadLawyers);
+      locSelect.addEventListener('change', loadLawyers);
+      sortSelect.addEventListener('change', loadLawyers);
+
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        specSelect.value = '';
+        locSelect.value = '';
+        sortSelect.value = '';
+        loadLawyers();
+      });
+
+      const initialSearch = getQueryParam('search');
+      if (initialSearch) searchInput.value = initialSearch;
+
+      loadFilterOptions().then(loadLawyers);
+    })();
+  </script>
+</body>
+</html>

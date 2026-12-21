@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laws &amp; Rights Hub | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .topic-card {
+      cursor: pointer;
+      border-top: 3px solid transparent;
+    }
+    .topic-card.active {
+      border-color: var(--gold-500);
+      border-top-color: var(--gold-500);
+      box-shadow: var(--shadow-md);
+      background: var(--gold-100);
+    }
+    .law-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .law-list li {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1.05rem;
+      font-size: 0.92rem;
+    }
+    .law-list li strong {
+      display: block;
+      color: var(--navy-900);
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>Laws &amp; Rights Hub</h1>
+        <p>Understand your Fundamental Rights, common crime categories, IPC sections, and frequently asked legal questions.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="alert alert-info">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <strong>Educational Note:</strong> India replaced the Indian Penal Code (IPC) with the
+            <strong>Bharatiya Nyaya Sanhita (BNS)</strong> effective July 2024. Existing IPC references
+            are retained below alongside educational summaries for quick awareness — always consult a licensed advocate for legal advice.
+          </div>
+        </div>
+
+        <div class="grid-4 mb-3">
+          <div class="card card-hover topic-card active" data-section="rights">
+            <div class="icon-box"><i class="fa-solid fa-scale-balanced"></i></div>
+            <h3>Citizen Rights</h3>
+            <p>Fundamental rights guaranteed by the Constitution of India.</p>
+          </div>
+
+          <div class="card card-hover topic-card" data-section="crimes">
+            <div class="icon-box"><i class="fa-solid fa-gavel"></i></div>
+            <h3>Crime Categories</h3>
+            <p>Common crime types and their traditional IPC sections.</p>
+          </div>
+
+          <div class="card card-hover topic-card" data-section="ipcs">
+            <div class="icon-box"><i class="fa-solid fa-book-open"></i></div>
+            <h3>Major IPC Sections</h3>
+            <p>Quick reference to well-known Indian Penal Code provisions.</p>
+          </div>
+
+          <div class="card card-hover topic-card" data-section="faq">
+            <div class="icon-box"><i class="fa-solid fa-circle-question"></i></div>
+            <h3>Legal FAQs</h3>
+            <p>Answers to common questions about arrests, bail, and FIRs.</p>
+          </div>
+        </div>
+
+        <div class="card" id="content-area"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const contentArea = document.getElementById('content-area');
+      const cards = document.querySelectorAll('.topic-card');
+
+      const SECTIONS = {
+        rights: `
+          <h2>Your Fundamental Rights as an Indian Citizen</h2>
+          <p class="text-muted mt-1">Guaranteed under Part III of the Constitution of India.</p>
+          <ul class="law-list">
+            <li><strong>Right to Equality (Articles 14–18)</strong>Guarantees equal treatment before the law and prohibits discrimination.</li>
+            <li><strong>Right to Freedom (Articles 19–22)</strong>Ensures freedom of speech, expression, movement, and personal liberty.</li>
+            <li><strong>Right against Exploitation (Articles 23–24)</strong>Prohibits human trafficking, forced labour, and hazardous child labour.</li>
+            <li><strong>Right to Freedom of Religion (Articles 25–28)</strong>Grants freedom to practice, profess, and propagate any religion.</li>
+            <li><strong>Cultural &amp; Educational Rights (Articles 29–30)</strong>Protects minority culture, language, and educational institutions.</li>
+            <li><strong>Right to Constitutional Remedies (Article 32)</strong>Allows citizens to approach the Supreme Court to enforce Fundamental Rights.</li>
+          </ul>
+        `,
+        crimes: `
+          <h2>Common Crime Categories in India</h2>
+          <p class="text-muted mt-1">Educational overview referencing traditional IPC sections.</p>
+          <ul class="law-list">
+            <li><strong>Murder (IPC 302)</strong>Death penalty or life imprisonment and fine.</li>
+            <li><strong>Theft (IPC 378)</strong>Imprisonment up to 3 years, or fine, or both.</li>
+            <li><strong>Robbery (IPC 392)</strong>Rigorous imprisonment up to 10 years and fine.</li>
+            <li><strong>Sexual Assault / Rape (IPC 376)</strong>Rigorous imprisonment not less than 10 years, extendable to life.</li>
+            <li><strong>Kidnapping (IPC 363)</strong>Imprisonment up to 7 years and fine.</li>
+            <li><strong>Dowry Death (IPC 304B)</strong>Imprisonment not less than 7 years, extendable to life imprisonment.</li>
+            <li><strong>Assault (IPC 351)</strong>Imprisonment up to 3 months, or fine, or both.</li>
+            <li><strong>Cheating &amp; Fraud (IPC 420)</strong>Imprisonment up to 7 years and fine.</li>
+            <li><strong>Defamation (IPC 499)</strong>Imprisonment up to 2 years, or fine, or both.</li>
+            <li><strong>Criminal Breach of Trust (IPC 405)</strong>Imprisonment up to 3 years, or fine, or both.</li>
+            <li><strong>Forgery (IPC 465)</strong>Imprisonment up to 2 years, or fine, or both.</li>
+            <li><strong>Criminal Intimidation (IPC 506)</strong>Imprisonment up to 2 years, or fine, or both.</li>
+          </ul>
+        `,
+        ipcs: `
+          <h2>Major Indian Penal Code (IPC) Sections</h2>
+          <p class="text-muted mt-1">Note: Verify current equivalents under the Bharatiya Nyaya Sanhita (BNS) 2023.</p>
+          <ul class="law-list">
+            <li><strong>IPC Section 302</strong>Punishment for Murder: Death penalty or life imprisonment and fine.</li>
+            <li><strong>IPC Section 307</strong>Attempt to Murder: Up to 10 years, extendable to life, and fine.</li>
+            <li><strong>IPC Section 323</strong>Voluntarily Causing Hurt: Up to 1 year, or fine, or both.</li>
+            <li><strong>IPC Section 378</strong>Theft: Up to 3 years, or fine, or both.</li>
+            <li><strong>IPC Section 392</strong>Robbery: Rigorous imprisonment up to 10 years and fine.</li>
+            <li><strong>IPC Section 405</strong>Criminal Breach of Trust: Up to 3 years, or fine, or both.</li>
+            <li><strong>IPC Section 420</strong>Cheating: Up to 7 years and fine.</li>
+            <li><strong>IPC Section 448</strong>House Trespass: Up to 1 year, or fine, or both.</li>
+            <li><strong>IPC Section 494</strong>Bigamy: Up to 7 years and fine.</li>
+            <li><strong>IPC Section 497</strong>Adultery: Decriminalized by the Supreme Court in 2018.</li>
+            <li><strong>IPC Section 499</strong>Defamation: Up to 2 years, or fine, or both.</li>
+            <li><strong>IPC Section 506</strong>Criminal Intimidation: Up to 2 years, or fine, or both.</li>
+          </ul>
+        `,
+        faq: `
+          <h2>Frequently Asked Legal Questions</h2>
+          <p class="text-muted mt-1 mb-2">Click any question below to view the answer.</p>
+          <div class="accordion-item open">
+            <button type="button" class="accordion-trigger">
+              <span>What is IPC Section 420 (and BNS equivalent)?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-body">
+              IPC 420 covers cheating and dishonestly inducing delivery of property, traditionally punishable with up to 7 years imprisonment and a fine. Under BNS 2023, cheating offenses fall under Section 318.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>What rights do I have if arrested without a warrant?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-body">
+              You have the right to know the grounds of arrest, to remain silent against self-incrimination, to consult a lawyer of your choice, to inform a family member, and to be produced before a magistrate within 24 hours.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>What is the difference between bailable and non-bailable offenses?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-body">
+              For bailable offenses, bail is a matter of right and can be granted by the police or court. For non-bailable offenses, granting bail is at the discretion of the court based on case facts.
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger">
+              <span>What should I do immediately after experiencing a crime?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-body">
+              Ensure your safety first, seek medical help if needed, preserve evidence (photos, messages, receipts), file an FIR at the nearest police station (or Zero FIR if outside jurisdiction), and consult a lawyer.
+            </div>
+          </div>
+        `,
+      };
+
+      function showSection(key) {
+        cards.forEach((c) => c.classList.toggle('active', c.dataset.section === key));
+        contentArea.innerHTML = SECTIONS[key] || SECTIONS.rights;
+
+        contentArea.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+          trigger.addEventListener('click', () => {
+            trigger.parentElement.classList.toggle('open');
+          });
+        });
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          showSection(card.dataset.section);
+          contentArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      showSection('rights');
+    })();
+  </script>
+</body>
+</html>

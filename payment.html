@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Payment | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .method-option {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: 0.7rem;
+      background: var(--white);
+    }
+    .method-option:hover {
+      border-color: var(--gold-500);
+      background: var(--gold-100);
+    }
+    .method-option input {
+      accent-color: var(--navy-900);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--slate-100);
+      font-size: 0.94rem;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 0.85rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-warning mb-1">
+          <i class="fa-solid fa-flask"></i> DEMO PAYMENT MODE ONLY
+        </span>
+        <h1>Demo Consultation Checkout</h1>
+        <p>Simulated payment step to confirm your appointment. No real money is charged and no card details are collected.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="max-width:760px;">
+        <div class="alert alert-warning">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>DEMO ONLY — NO REAL TRANSACTION:</strong> This checkout simulates a payment confirmation
+            and stores a demo receipt in MongoDB. Do <strong>not</strong> enter real card numbers, UPI PINs, or bank passwords.
+          </div>
+        </div>
+
+        <div id="payment-root">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading appointment summary...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const {
+        apiRequest,
+        escapeHtml,
+        formatCurrency,
+        formatDate,
+        getQueryParam,
+        showAlertBox,
+        setButtonLoading,
+        renderStatusBadge,
+      } = window.LawLinkerAPI;
+      const auth = window.LawLinkerAuth;
+
+      const root = document.getElementById('payment-root');
+      const appointmentId = getQueryParam('appointmentId');
+
+      if (!appointmentId) {
+        root.innerHTML = `
+          <div class="card text-center">
+            <i class="fa-solid fa-calendar-xmark mb-2" style="font-size:2.5rem;color:var(--slate-300);"></i>
+            <h2 style="font-size:1.4rem;" class="mt-2 mb-1">No Booking Selected</h2>
+            <p class="text-muted mb-2">Please select an appointment from your dashboard or book a lawyer first.</p>
+            <div class="flex-gap" style="justify-content:center;">
+              <a href="hire.html" class="btn btn-gold">Find a Lawyer</a>
+              <a href="dashboard.html" class="btn btn-outline">Go to Dashboard</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (!auth.requireAuth(`payment.html?appointmentId=${encodeURIComponent(appointmentId)}`)) {
+        return;
+      }
+
+      function renderReceipt(payment, appointment) {
+        const lawyer = appointment?.lawyer || payment?.lawyer || {};
+        root.innerHTML = `
+          <div class="card text-center" style="border-top:4px solid var(--success);">
+            <div class="icon-box" style="margin:0 auto 1rem;background:var(--success-bg);color:var(--success);width:64px;height:64px;font-size:1.75rem;">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <span class="badge badge-warning mb-1">SIMULATED DEMO RECEIPT</span>
+            <h2 style="font-size:1.75rem;" class="mb-1">Demo Payment Recorded</h2>
+            <p class="text-muted mb-3">
+              Your appointment is now <strong>confirmed</strong>. No real payment was processed or charged.
+            </p>
+
+            <div style="text-align:left;max-width:460px;margin:0 auto 1.5rem;background:var(--slate-50);padding:1.25rem;border-radius:var(--radius-sm);border:1px solid var(--slate-200);">
+              <div class="summary-row"><span>Demo Reference</span><code>${escapeHtml(payment.transactionRef)}</code></div>
+              <div class="summary-row"><span>Lawyer</span><strong>${escapeHtml(lawyer.name || '—')}</strong></div>
+              <div class="summary-row"><span>Date &amp; Time</span><strong>${formatDate(appointment.date)} &middot; ${escapeHtml(appointment.timeSlot)}</strong></div>
+              <div class="summary-row"><span>Method</span><strong>${escapeHtml(String(payment.method).replace('demo_', 'Demo ').toUpperCase())}</strong></div>
+              <div class="summary-row"><span>Status</span>${renderStatusBadge(payment.status)}</div>
+              <div class="summary-total"><span>Demo Amount</span><span>${formatCurrency(payment.amount)}</span></div>
+            </div>
+
+            <div class="flex-gap" style="justify-content:center;">
+              <a href="dashboard.html" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-gauge"></i> View in Dashboard
+              </a>
+              <a href="hire.html" class="btn btn-outline btn-lg">Browse More Lawyers</a>
+            </div>
+          </div>`;
+      }
+
+      async function loadAppointment() {
+        try {
+          const data = await apiRequest(`/appointments/${encodeURIComponent(appointmentId)}`);
+          const appt = data.appointment;
+          const lawyer = appt.lawyer || {};
+
+          if (appt.paymentStatus === 'demo_paid') {
+            try {
+              const payData = await apiRequest(`/payments/appointment/${encodeURIComponent(appointmentId)}`);
+              renderReceipt(payData.payment, appt);
+              return;
+            } catch {
+              // Fall through
+            }
+          }
+
+          if (appt.status === 'cancelled') {
+            root.innerHTML = `
+              <div class="alert alert-danger">
+                <i class="fa-solid fa-ban"></i>
+                <div>This appointment was cancelled and cannot be paid. <a href="dashboard.html" style="text-decoration:underline;font-weight:600;">Return to dashboard</a>.</div>
+              </div>`;
+            return;
+          }
+
+          root.innerHTML = `
+            <div class="grid-2" style="align-items:start;">
+              <div class="card">
+                <h2 style="font-size:1.35rem;" class="mb-2">Booking Summary</h2>
+                <div class="summary-row"><span>Lawyer</span><strong>${escapeHtml(lawyer.name || '—')}</strong></div>
+                <div class="summary-row"><span>Specialization</span><span>${escapeHtml(lawyer.specialization || '—')}</span></div>
+                <div class="summary-row"><span>Date</span><span>${formatDate(appt.date)}</span></div>
+                <div class="summary-row"><span>Time Slot</span><span>${escapeHtml(appt.timeSlot)}</span></div>
+                <div class="summary-row"><span>Case Type</span><span>${escapeHtml(appt.caseType || 'Consultation')}</span></div>
+                <div class="summary-row"><span>Booking Status</span>${renderStatusBadge(appt.status)}</div>
+                <div class="summary-total"><span>Total (DEMO)</span><span class="text-gold">${formatCurrency(appt.fee)}</span></div>
+              </div>
+
+              <div class="card" style="border-top:4px solid var(--gold-500);">
+                <h2 style="font-size:1.35rem;" class="mb-1">Select Demo Method</h2>
+                <p class="text-muted mb-2" style="font-size:0.86rem;">
+                  Choose any simulated option below. Ready for future legitimate payment gateway integration.
+                </p>
+
+                <div id="pay-alert" class="hidden"></div>
+
+                <form id="demo-pay-form">
+                  <label class="method-option">
+                    <input type="radio" name="method" value="demo_upi" checked />
+                    <div>
+                      <strong>Demo UPI Simulation</strong>
+                      <div class="text-muted" style="font-size:0.8rem;">No UPI app or PIN required</div>
+                    </div>
+                  </label>
+
+                  <label class="method-option">
+                    <input type="radio" name="method" value="demo_netbanking" />
+                    <div>
+                      <strong>Demo Net Banking Simulation</strong>
+                      <div class="text-muted" style="font-size:0.8rem;">No bank login required</div>
+                    </div>
+                  </label>
+
+                  <label class="method-option">
+                    <input type="radio" name="method" value="demo_wallet" />
+                    <div>
+                      <strong>Demo Wallet Simulation</strong>
+                      <div class="text-muted" style="font-size:0.8rem;">Instant simulated confirmation</div>
+                    </div>
+                  </label>
+
+                  <button type="submit" id="pay-btn" class="btn btn-gold btn-block btn-lg mt-2">
+                    <i class="fa-solid fa-check-double"></i> Confirm DEMO Payment (${formatCurrency(appt.fee)})
+                  </button>
+                  <a href="dashboard.html" class="btn btn-outline btn-block mt-1">Pay Later from Dashboard</a>
+                </form>
+              </div>
+            </div>`;
+
+          document.getElementById('demo-pay-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('pay-alert');
+            showAlertBox(alertBox, '');
+
+            const selected = document.querySelector('input[name="method"]:checked');
+            const method = selected ? selected.value : 'demo_upi';
+            const btn = document.getElementById('pay-btn');
+            setButtonLoading(btn, true, 'Simulating demo payment...');
+
+            try {
+              const res = await apiRequest('/payments/demo', {
+                method: 'POST',
+                body: { appointmentId, method },
+              });
+              renderReceipt(res.payment, res.appointment || appt);
+            } catch (err) {
+              showAlertBox(alertBox, err.message, 'danger');
+              setButtonLoading(btn, false);
+            }
+          });
+        } catch (err) {
+          root.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>${escapeHtml(err.message)} <a href="dashboard.html" style="text-decoration:underline;font-weight:600;">Go to Dashboard</a></div>
+            </div>`;
+        }
+      }
+
+      loadAppointment();
+    })();
+  </script>
+</body>
+</html>

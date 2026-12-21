@@ -1,0 +1,21 @@
+# Environment variables & secrets (NEVER commit these)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+backend/.env.*.local
+
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# macOS system files
+.DS_Store
+
+# Uploaded files (created later)
+backend/uploads/

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lawyer Profile &amp; Booking | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+    .profile-hero {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .profile-avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: var(--gold-400);
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--gold-400);
+    }
+    .info-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .info-item {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+    .info-item label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--slate-500);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    @media (max-width: 900px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .info-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <a href="hire.html" class="btn btn-outline-light btn-sm mb-2">
+          <i class="fa-solid fa-arrow-left"></i> Back to Lawyers
+        </a>
+        <h1 id="page-title">Lawyer Profile</h1>
+        <p>Review details and reserve an available consultation time slot.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="detail-root">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading lawyer profile...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const {
+        apiRequest,
+        escapeHtml,
+        formatCurrency,
+        getInitials,
+        getQueryParam,
+        showAlertBox,
+        setButtonLoading,
+        renderStatusBadge,
+        showToast,
+      } = window.LawLinkerAPI;
+      const auth = window.LawLinkerAuth;
+
+      const root = document.getElementById('detail-root');
+      const lawyerId = getQueryParam('id');
+
+      if (!lawyerId) {
+        root.innerHTML = `
+          <div class="alert alert-warning">
+            <i class="fa-solid fa-circle-info"></i>
+            <div>No lawyer selected. <a href="hire.html" style="text-decoration:underline;font-weight:600;">Browse lawyers here</a>.</div>
+          </div>`;
+        return;
+      }
+
+      function getTodayString() {
+        const d = new Date();
+        return [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, '0'),
+          String(d.getDate()).padStart(2, '0'),
+        ].join('-');
+      }
+
+      let currentLawyer = null;
+      let selectedSlot = '';
+
+      async function loadSlotsForDate(date) {
+        const slotContainer = document.getElementById('slot-grid');
+        const slotHint = document.getElementById('slot-hint');
+        selectedSlot = '';
+
+        slotContainer.innerHTML = `<p class="text-muted" style="grid-column:1/-1;font-size:0.88rem;">Checking availability...</p>`;
+        try {
+          const data = await apiRequest(`/lawyers/${encodeURIComponent(lawyerId)}/slots?date=${encodeURIComponent(date)}`);
+          const allSlots = data.allSlots || currentLawyer.availableSlots || [];
+          const booked = new Set(data.bookedSlots || []);
+
+          if (allSlots.length === 0) {
+            slotContainer.innerHTML = `<p class="text-muted">No slots listed for this lawyer.</p>`;
+            return;
+          }
+
+          slotContainer.innerHTML = allSlots
+            .map((slot) => {
+              const isBooked = booked.has(slot);
+              return `
+                <button
+                  type="button"
+                  class="slot-btn"
+                  data-slot="${escapeHtml(slot)}"
+                  ${isBooked ? 'disabled title="Already booked"' : ''}
+                >
+                  ${escapeHtml(slot)}
+                </button>`;
+            })
+            .join('');
+
+          slotContainer.querySelectorAll('.slot-btn:not(:disabled)').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              slotContainer.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
+              btn.classList.add('selected');
+              selectedSlot = btn.dataset.slot;
+              slotHint.textContent = `Selected slot: ${selectedSlot}`;
+            });
+          });
+
+          const openCount = allSlots.length - booked.size;
+          slotHint.textContent =
+            openCount > 0
+              ? `${openCount} slot${openCount === 1 ? '' : 's'} available on ${date}. Crossed-out slots are already booked.`
+              : 'All slots are booked for this date. Please pick another day.';
+        } catch (err) {
+          slotContainer.innerHTML = `<p style="color:var(--danger);font-size:0.88rem;">${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      async function loadLawyer() {
+        try {
+          const data = await apiRequest(`/lawyers/${encodeURIComponent(lawyerId)}`);
+          const lawyer = data.lawyer;
+          currentLawyer = lawyer;
+
+          document.getElementById('page-title').textContent = lawyer.name;
+          document.title = `${lawyer.name} | Law-Linker`;
+
+          const today = getTodayString();
+
+          root.innerHTML = `
+            <div class="alert alert-warning">
+              <i class="fa-solid fa-circle-info"></i>
+              <div>
+                <strong>Fictional Demo Profile:</strong> This lawyer entry is sample data for demonstration.
+                Bookings are saved in MongoDB and use <strong>DEMO payments only</strong>.
+              </div>
+            </div>
+
+            <div class="detail-layout">
+              <!-- Left: Profile -->
+              <section class="card">
+                <div class="profile-hero">
+                  <div class="profile-avatar-lg">${escapeHtml(getInitials(lawyer.name))}</div>
+                  <div>
+                    <h2 style="font-size:1.7rem;">${escapeHtml(lawyer.name)}</h2>
+                    <div class="flex-gap mt-1">
+                      <span class="badge badge-gold">${escapeHtml(lawyer.specialization)}</span>
+                      ${renderStatusBadge(lawyer.verificationStatus || 'demo_verified')}
+                      <span class="badge badge-navy">Fictional Demo</span>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 style="font-size:1.15rem;" class="mb-1">About</h3>
+                <p style="color:var(--slate-600);">${escapeHtml(lawyer.bio || 'Demo legal practitioner profile.')}</p>
+
+                <div class="info-list">
+                  <div class="info-item">
+                    <label>Qualification</label>
+                    <strong>${escapeHtml(lawyer.qualification)}</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Experience</label>
+                    <strong>${escapeHtml(lawyer.experienceYears)} Years</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Location</label>
+                    <strong>${escapeHtml(lawyer.location)}</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Consultation Fee</label>
+                    <strong class="text-gold">${formatCurrency(lawyer.consultationFee)} (Demo)</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Languages</label>
+                    <strong>${escapeHtml((lawyer.languages || ['English', 'Hindi']).join(', '))}</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Demo Rating &amp; Cases</label>
+                    <strong>${escapeHtml(lawyer.rating)} / 5 &middot; ${escapeHtml(lawyer.casesHandled || 0)} cases</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Demo Contact Phone</label>
+                    <strong>${escapeHtml(lawyer.phone)}</strong>
+                  </div>
+                  <div class="info-item">
+                    <label>Bar Reference (Demo)</label>
+                    <strong>${escapeHtml(lawyer.barCouncilId || 'DEMO-BCI')}</strong>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right: Appointment Booking -->
+              <section class="card" style="border-top:4px solid var(--gold-500);">
+                <h2 style="font-size:1.4rem;" class="mb-1">Book an Appointment</h2>
+                <p class="text-muted mb-2" style="font-size:0.9rem;">
+                  Fee: <strong>${formatCurrency(lawyer.consultationFee)}</strong> (Simulated Demo Payment)
+                </p>
+
+                <div id="booking-alert" class="hidden"></div>
+
+                ${
+                  auth.isLoggedIn()
+                    ? ''
+                    : `<div class="alert alert-info">
+                        <i class="fa-solid fa-lock"></i>
+                        <div>
+                          Please <a href="login.html?next=${encodeURIComponent(`lawyer-detail.html?id=${lawyer._id}`)}" style="text-decoration:underline;font-weight:600;">sign in or register</a>
+                          to complete your appointment booking.
+                        </div>
+                      </div>`
+                }
+
+                <form id="booking-form">
+                  <div class="form-group">
+                    <label class="form-label" for="booking-date">Select Date</label>
+                    <input type="date" id="booking-date" class="form-control" min="${today}" value="${today}" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Select Available Time Slot</label>
+                    <div id="slot-grid" class="slot-grid"></div>
+                    <span class="form-hint" id="slot-hint"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="case-type">Legal Matter / Case Type</label>
+                    <select id="case-type" class="form-control">
+                      <option value="${escapeHtml(lawyer.specialization)} Consultation">${escapeHtml(lawyer.specialization)} Consultation</option>
+                      <option value="Document Review">Document Review</option>
+                      <option value="Legal Notice &amp; Advice">Legal Notice &amp; Advice</option>
+                      <option value="General Legal Consultation">General Legal Consultation</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="booking-notes">Brief Notes <span class="text-muted">(optional)</span></label>
+                    <textarea id="booking-notes" class="form-control" maxlength="600" placeholder="Briefly describe what you'd like to discuss (do not enter confidential secrets)..."></textarea>
+                  </div>
+
+                  <button type="submit" id="book-submit" class="btn btn-gold btn-block btn-lg">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    ${auth.isLoggedIn() ? 'Confirm Booking &amp; Go to Demo Payment' : 'Sign In to Book'}
+                  </button>
+                </form>
+              </section>
+            </div>
+          `;
+
+          const dateInput = document.getElementById('booking-date');
+          dateInput.addEventListener('change', () => loadSlotsForDate(dateInput.value));
+          loadSlotsForDate(today);
+
+          const bookingForm = document.getElementById('booking-form');
+          bookingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertEl = document.getElementById('booking-alert');
+            showAlertBox(alertEl, '');
+
+            if (!auth.isLoggedIn()) {
+              window.location.href = `login.html?next=${encodeURIComponent(`lawyer-detail.html?id=${lawyer._id}`)}`;
+              return;
+            }
+
+            if (!dateInput.value) {
+              showAlertBox(alertEl, 'Please choose an appointment date.', 'danger');
+              return;
+            }
+
+            if (!selectedSlot) {
+              showAlertBox(alertEl, 'Please select one of the available time slots.', 'danger');
+              return;
+            }
+
+            const btn = document.getElementById('book-submit');
+            setButtonLoading(btn, true, 'Reserving slot...');
+
+            try {
+              const res = await apiRequest('/appointments', {
+                method: 'POST',
+                body: {
+                  lawyerId: lawyer._id,
+                  date: dateInput.value,
+                  timeSlot: selectedSlot,
+                  caseType: document.getElementById('case-type').value,
+                  notes: document.getElementById('booking-notes').value.trim(),
+                },
+              });
+
+              showToast('Appointment reserved! Redirecting to demo payment...', 'success');
+              window.location.href = `payment.html?appointmentId=${encodeURIComponent(res.appointment._id)}`;
+            } catch (err) {
+              showAlertBox(alertEl, err.message, 'danger');
+              setButtonLoading(btn, false);
+              if (err.status === 409) {
+                loadSlotsForDate(dateInput.value);
+              }
+            }
+          });
+        } catch (err) {
+          root.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>${escapeHtml(err.message)} <a href="hire.html" style="text-decoration:underline;font-weight:600;">Return to directory</a></div>
+            </div>`;
+        }
+      }
+
+      loadLawyer();
+    })();
+  </script>
+</body>
+</html>

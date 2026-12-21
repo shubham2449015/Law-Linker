@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      line-height: 1;
+    }
+    .appt-card {
+      border-left: 4px solid var(--gold-500);
+    }
+    .appt-card.cancelled {
+      border-left-color: var(--danger);
+      opacity: 0.85;
+    }
+    .appt-card.confirmed {
+      border-left-color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container flex-between">
+        <div>
+          <h1 id="dash-greeting">My Dashboard</h1>
+          <p>Manage your profile, upcoming consultations, booking history, and demo payment receipts.</p>
+        </div>
+        <div class="flex-gap">
+          <a href="hire.html" class="btn btn-gold">
+            <i class="fa-solid fa-calendar-plus"></i> Book Consultation
+          </a>
+          <button type="button" id="dash-logout" class="btn btn-outline-light">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="dash-alert" class="hidden"></div>
+
+        <!-- Overview Stats -->
+        <div class="grid-3 mb-3">
+          <div class="card stat-card">
+            <div class="icon-box" style="margin:0;"><i class="fa-solid fa-calendar-check"></i></div>
+            <div>
+              <div class="stat-value" id="stat-upcoming">—</div>
+              <div class="text-muted" style="font-size:0.86rem;">Upcoming Appointments</div>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="icon-box" style="margin:0;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div>
+              <div class="stat-value" id="stat-total">—</div>
+              <div class="text-muted" style="font-size:0.86rem;">Total Bookings</div>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="icon-box" style="margin:0;"><i class="fa-solid fa-receipt"></i></div>
+            <div>
+              <div class="stat-value" id="stat-payments">—</div>
+              <div class="text-muted" style="font-size:0.86rem;">Demo Payments Recorded</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="upcoming">Upcoming Appointments</button>
+          <button type="button" class="tab-btn" data-tab="history">Booking History</button>
+          <button type="button" class="tab-btn" data-tab="payments">Demo Payments</button>
+          <button type="button" class="tab-btn" data-tab="profile">Edit Profile</button>
+        </div>
+
+        <!-- Upcoming Panel -->
+        <div id="panel-upcoming" class="tab-panel">
+          <div class="loading-state"><div class="spinner"></div><p>Loading appointments...</p></div>
+        </div>
+
+        <!-- History Panel -->
+        <div id="panel-history" class="tab-panel hidden">
+          <div class="loading-state"><div class="spinner"></div><p>Loading booking history...</p></div>
+        </div>
+
+        <!-- Demo Payments Panel -->
+        <div id="panel-payments" class="tab-panel hidden">
+          <div class="loading-state"><div class="spinner"></div><p>Loading demo payment receipts...</p></div>
+        </div>
+
+        <!-- Edit Profile Panel -->
+        <div id="panel-profile" class="tab-panel hidden">
+          <div class="card" style="max-width:640px;">
+            <h2 style="font-size:1.4rem;" class="mb-1">Profile Information</h2>
+            <p class="text-muted mb-2" style="font-size:0.9rem;">
+              You can update your name, phone, city, and short bio. Email and account role are locked for security.
+            </p>
+
+            <div id="profile-alert" class="hidden"></div>
+
+            <form id="profile-form">
+              <div class="form-group">
+                <label class="form-label" for="prof-email">Email Address</label>
+                <input type="email" id="prof-email" class="form-control" disabled style="background:var(--slate-100);color:var(--slate-500);" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="prof-name">Full Name</label>
+                <input type="text" id="prof-name" class="form-control" required minlength="2" maxlength="80" />
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="prof-phone">Phone Number</label>
+                  <input type="tel" id="prof-phone" class="form-control" placeholder="+91 98765 43210" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-city">City</label>
+                  <input type="text" id="prof-city" class="form-control" placeholder="e.g. New Delhi" maxlength="60" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="prof-bio">Short Bio <span class="text-muted">(optional)</span></label>
+                <textarea id="prof-bio" class="form-control" maxlength="300" placeholder="Optional note about yourself..."></textarea>
+              </div>
+
+              <button type="submit" id="profile-save-btn" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Changes
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const auth = window.LawLinkerAuth;
+      if (!auth.requireAuth('dashboard.html')) return;
+
+      const {
+        apiRequest,
+        escapeHtml,
+        formatCurrency,
+        formatDate,
+        renderStatusBadge,
+        showAlertBox,
+        setButtonLoading,
+        showToast,
+      } = window.LawLinkerAPI;
+
+      const dashAlert = document.getElementById('dash-alert');
+      const profileAlert = document.getElementById('profile-alert');
+
+      document.getElementById('dash-logout').addEventListener('click', () => auth.logout('index.html'));
+
+      // Tab switching
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => b.classList.toggle('active', b === btn));
+          tabPanels.forEach((p) => p.classList.toggle('hidden', p.id !== `panel-${target}`));
+        });
+      });
+
+      function todayStr() {
+        const d = new Date();
+        return [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, '0'),
+          String(d.getDate()).padStart(2, '0'),
+        ].join('-');
+      }
+
+      async function loadProfile() {
+        try {
+          const data = await apiRequest('/users/profile');
+          const user = data.user;
+          const stats = data.stats || {};
+
+          document.getElementById('dash-greeting').textContent = `Welcome, ${user.name}`;
+          document.getElementById('stat-upcoming').textContent = stats.upcomingBookings ?? 0;
+          document.getElementById('stat-total').textContent = stats.totalBookings ?? 0;
+          document.getElementById('stat-payments').textContent = stats.demoPaymentsCount ?? 0;
+
+          document.getElementById('prof-email').value = user.email || '';
+          document.getElementById('prof-name').value = user.name || '';
+          document.getElementById('prof-phone').value = user.phone || '';
+          document.getElementById('prof-city').value = user.city || '';
+          document.getElementById('prof-bio').value = user.bio || '';
+
+          auth.saveSession(auth.getToken(), user);
+          if (window.LawLinkerLayout) window.LawLinkerLayout.renderNavbar();
+        } catch (err) {
+          if (err.status === 401) {
+            auth.clearSession();
+            window.location.href = 'login.html?next=dashboard.html';
+            return;
+          }
+          showAlertBox(dashAlert, err.message, 'danger');
+        }
+      }
+
+      function renderAppointmentCard(appt, allowActions = true) {
+        const lawyer = appt.lawyer || {};
+        const canPay = appt.status === 'pending' && appt.paymentStatus === 'unpaid';
+        const canCancel = appt.status === 'pending' || appt.status === 'confirmed';
+
+        return `
+          <article class="card appt-card ${escapeHtml(appt.status)} mb-2">
+            <div class="flex-between">
+              <div>
+                <h3 style="font-size:1.15rem;">${escapeHtml(lawyer.name || 'Lawyer Profile')}</h3>
+                <p class="text-muted" style="font-size:0.86rem;">
+                  ${escapeHtml(lawyer.specialization || '')}
+                  ${lawyer.location ? ` &middot; ${escapeHtml(lawyer.location)}` : ''}
+                </p>
+              </div>
+              <div class="flex-gap">
+                ${renderStatusBadge(appt.status)}
+                ${renderStatusBadge(appt.paymentStatus)}
+              </div>
+            </div>
+
+            <div class="flex-gap mt-2" style="font-size:0.9rem;color:var(--slate-600);">
+              <span><i class="fa-solid fa-calendar text-gold"></i> ${formatDate(appt.date)}</span>
+              <span><i class="fa-solid fa-clock text-gold"></i> ${escapeHtml(appt.timeSlot)}</span>
+              <span><i class="fa-solid fa-indian-rupee-sign text-gold"></i> ${formatCurrency(appt.fee)} (Demo)</span>
+              <span><i class="fa-solid fa-briefcase text-gold"></i> ${escapeHtml(appt.caseType || 'Consultation')}</span>
+            </div>
+
+            ${
+              appt.paymentRef
+                ? `<div class="mt-1" style="font-size:0.8rem;color:var(--slate-500);">Demo Ref: <code>${escapeHtml(appt.paymentRef)}</code></div>`
+                : ''
+            }
+
+            ${
+              appt.notes
+                ? `<p class="mt-1" style="font-size:0.86rem;color:var(--slate-600);"><strong>Notes:</strong> ${escapeHtml(appt.notes)}</p>`
+                : ''
+            }
+
+            ${
+              allowActions && (canPay || canCancel)
+                ? `<div class="flex-gap mt-2">
+                    ${
+                      canPay
+                        ? `<a href="payment.html?appointmentId=${encodeURIComponent(appt._id)}" class="btn btn-gold btn-sm">
+                            <i class="fa-solid fa-credit-card"></i> Complete Demo Payment
+                          </a>`
+                        : ''
+                    }
+                    ${
+                      canCancel
+                        ? `<button type="button" class="btn btn-outline btn-sm cancel-appt-btn" data-id="${escapeHtml(appt._id)}">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                          </button>`
+                        : ''
+                    }
+                  </div>`
+                : ''
+            }
+          </article>
+        `;
+      }
+
+      async function loadAppointments() {
+        const upcomingPanel = document.getElementById('panel-upcoming');
+        const historyPanel = document.getElementById('panel-history');
+
+        try {
+          const data = await apiRequest('/appointments/my');
+          const all = data.appointments || [];
+          const today = todayStr();
+
+          const upcoming = all.filter(
+            (a) => a.date >= today && (a.status === 'pending' || a.status === 'confirmed')
+          );
+
+          upcomingPanel.innerHTML =
+            upcoming.length === 0
+              ? `<div class="empty-state">
+                  <i class="fa-solid fa-calendar-xmark"></i>
+                  <h3>No Upcoming Appointments</h3>
+                  <p class="mb-2">Ready to schedule a demo consultation with a lawyer?</p>
+                  <a href="hire.html" class="btn btn-gold btn-sm">Find a Lawyer</a>
+                </div>`
+              : upcoming.map((a) => renderAppointmentCard(a, true)).join('');
+
+          historyPanel.innerHTML =
+            all.length === 0
+              ? `<div class="empty-state">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                  <h3>No Booking History Yet</h3>
+                  <p>Your booked consultations and cancellations will appear here.</p>
+                </div>`
+              : all.map((a) => renderAppointmentCard(a, true)).join('');
+
+          document.querySelectorAll('.cancel-appt-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.dataset.id;
+              if (!confirm('Are you sure you want to cancel this demo appointment?')) return;
+              setButtonLoading(btn, true, 'Cancelling...');
+              try {
+                const res = await apiRequest(`/appointments/${encodeURIComponent(id)}/cancel`, {
+                  method: 'PATCH',
+                });
+                showToast(res.message || 'Appointment cancelled.', 'success');
+                await Promise.all([loadProfile(), loadAppointments(), loadPayments()]);
+              } catch (err) {
+                showToast(err.message, 'error');
+                setButtonLoading(btn, false);
+              }
+            });
+          });
+        } catch (err) {
+          const html = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation"></i><div>${escapeHtml(err.message)}</div></div>`;
+          upcomingPanel.innerHTML = html;
+          historyPanel.innerHTML = html;
+        }
+      }
+
+      async function loadPayments() {
+        const panel = document.getElementById('panel-payments');
+        try {
+          const data = await apiRequest('/payments/my');
+          const payments = data.payments || [];
+
+          if (payments.length === 0) {
+            panel.innerHTML = `
+              <div class="empty-state">
+                <i class="fa-solid fa-receipt"></i>
+                <h3>No Demo Payments Yet</h3>
+                <p>When you confirm a booking using DEMO payment mode, the receipt appears here.</p>
+              </div>`;
+            return;
+          }
+
+          panel.innerHTML = `
+            <div class="alert alert-warning">
+              <i class="fa-solid fa-circle-info"></i>
+              <div>All payment entries below are <strong>simulated DEMO records</strong>. No real money was charged.</div>
+            </div>
+            <div class="table-wrap">
+              <table class="ll-table">
+                <thead>
+                  <tr>
+                    <th>Demo Reference</th>
+                    <th>Lawyer</th>
+                    <th>Appointment</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${payments
+                    .map(
+                      (p) => `
+                    <tr>
+                      <td><code>${escapeHtml(p.transactionRef)}</code></td>
+                      <td>${escapeHtml(p.lawyer?.name || '—')}</td>
+                      <td>${formatDate(p.appointment?.date)} &middot; ${escapeHtml(p.appointment?.timeSlot || '')}</td>
+                      <td>${escapeHtml(String(p.method || '').replace('demo_', 'Demo ').toUpperCase())}</td>
+                      <td><strong>${formatCurrency(p.amount)}</strong></td>
+                      <td>${renderStatusBadge(p.status)}</td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`;
+        } catch (err) {
+          panel.innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation"></i><div>${escapeHtml(err.message)}</div></div>`;
+        }
+      }
+
+      // Edit Profile submit
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlertBox(profileAlert, '');
+        const btn = document.getElementById('profile-save-btn');
+        setButtonLoading(btn, true, 'Saving...');
+
+        try {
+          const data = await apiRequest('/users/profile', {
+            method: 'PUT',
+            body: {
+              name: document.getElementById('prof-name').value.trim(),
+              phone: document.getElementById('prof-phone').value.trim(),
+              city: document.getElementById('prof-city').value.trim(),
+              bio: document.getElementById('prof-bio').value.trim(),
+            },
+          });
+          showAlertBox(profileAlert, data.message || 'Profile updated!', 'success');
+          showToast('Profile saved.', 'success');
+          await loadProfile();
+        } catch (err) {
+          showAlertBox(profileAlert, err.message, 'danger');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      });
+
+      Promise.all([loadProfile(), loadAppointments(), loadPayments()]);
+    })();
+  </script>
+</body>
+</html>

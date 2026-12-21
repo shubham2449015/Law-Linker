@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Law-Linker | Modern Legal Services Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <div class="hero-eyebrow">
+            <i class="fa-solid fa-shield-halved"></i>
+            Accessible Legal Guidance &amp; Appointments
+          </div>
+          <h1>Your Trusted Companion for Legal Clarity</h1>
+          <p>
+            Discover legal professionals across India, understand your fundamental rights,
+            and book consultations effortlessly through one secure, transparent platform.
+          </p>
+
+          <div class="hero-actions">
+            <a href="hire.html" class="btn btn-gold btn-lg">
+              <i class="fa-solid fa-magnifying-glass"></i> Find a Lawyer
+            </a>
+            <a href="law.html" class="btn btn-outline-light btn-lg">
+              <i class="fa-solid fa-book-open"></i> Explore Laws &amp; Rights
+            </a>
+          </div>
+
+          <form class="hero-search-bar" id="hero-search-form">
+            <input
+              type="text"
+              id="hero-search-input"
+              placeholder="Search lawyer name or legal issue..."
+              aria-label="Search lawyer name"
+            />
+            <select id="hero-specialization" aria-label="Select specialization">
+              <option value="">All Specializations</option>
+              <option value="Criminal Law">Criminal Law</option>
+              <option value="Civil Law">Civil Law</option>
+              <option value="Cyber Crime">Cyber Crime</option>
+              <option value="Family Law">Family Law</option>
+              <option value="Corporate Law">Corporate Law</option>
+              <option value="Property Law">Property Law</option>
+              <option value="Consumer Law">Consumer Law</option>
+              <option value="Constitutional Law">Constitutional Law</option>
+            </select>
+            <button type="submit" class="btn btn-primary">
+              Search
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legal Services -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Our Platform</span>
+          <h2>Legal Services Built for Citizens</h2>
+          <p>Everything you need to navigate legal questions with confidence and ease.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card card-hover">
+            <div class="icon-box"><i class="fa-solid fa-user-tie"></i></div>
+            <h3>Find Lawyers</h3>
+            <p>Browse demo advocate profiles filtered by specialization, city, experience, and fee.</p>
+            <a href="hire.html" class="text-gold mt-2" style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;font-size:0.88rem;">
+              Browse directory <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="card card-hover">
+            <div class="icon-box"><i class="fa-solid fa-calendar-check"></i></div>
+            <h3>Slot Booking</h3>
+            <p>Pick an available date and time slot with real-time double-booking protection.</p>
+            <a href="hire.html" class="text-gold mt-2" style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;font-size:0.88rem;">
+              Book now <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="card card-hover">
+            <div class="icon-box"><i class="fa-solid fa-book-bookmark"></i></div>
+            <h3>Laws &amp; Rights</h3>
+            <p>Learn Fundamental Rights, common crime categories, IPC sections, and legal FAQs.</p>
+            <a href="law.html" class="text-gold mt-2" style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;font-size:0.88rem;">
+              Read guide <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="card card-hover">
+            <div class="icon-box"><i class="fa-solid fa-file-shield"></i></div>
+            <h3>Know Criminal (Demo)</h3>
+            <p>Explore our fictional educational search demo built with MongoDB sample entries.</p>
+            <a href="know-criminal.html" class="text-gold mt-2" style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;font-size:0.88rem;">
+              Open demo <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Simple Process</span>
+          <h2>How Law-Linker Works</h2>
+          <p>Go from legal question to confirmed demo appointment in three simple steps.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card text-center">
+            <div class="icon-box" style="margin:0 auto 1rem;">
+              <strong style="font-family:var(--font-serif);font-size:1.2rem;">1</strong>
+            </div>
+            <h3>Create an Account</h3>
+            <p>Sign up securely in seconds with encrypted password protection and JWT authentication.</p>
+          </div>
+
+          <div class="card text-center">
+            <div class="icon-box" style="margin:0 auto 1rem;">
+              <strong style="font-family:var(--font-serif);font-size:1.2rem;">2</strong>
+            </div>
+            <h3>Choose a Lawyer &amp; Slot</h3>
+            <p>Filter demo profiles by specialization and location, then pick an open date and time.</p>
+          </div>
+
+          <div class="card text-center">
+            <div class="icon-box" style="margin:0 auto 1rem;">
+              <strong style="font-family:var(--font-serif);font-size:1.2rem;">3</strong>
+            </div>
+            <h3>Confirm with Demo Payment</h3>
+            <p>Review your consultation fee, complete a simulated DEMO payment, and track bookings in your dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Lawyers (loaded live from MongoDB API) -->
+    <section class="section">
+      <div class="container">
+        <div class="flex-between mb-3">
+          <div>
+            <span class="section-label">Demo Directory</span>
+            <h2 style="font-size:clamp(1.65rem,3vw,2.2rem);">Featured Lawyers</h2>
+            <p class="text-muted">All profiles below are clearly labeled fictional demo records from MongoDB.</p>
+          </div>
+          <a href="hire.html" class="btn btn-outline">
+            View All Lawyers <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div id="featured-lawyers" class="grid-4">
+          <div class="loading-state" style="grid-column:1 / -1;">
+            <div class="spinner"></div>
+            <p>Loading featured lawyers...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials (Clearly Marked Demo Content) -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">Demo Testimonials</span>
+          <h2>What Demo Users Say</h2>
+          <p>
+            <span class="badge badge-warning">Sample Demo Content</span>
+            These testimonials are fictional placeholder examples for showcasing the platform layout.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div style="color:var(--gold-500);margin-bottom:0.75rem;">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="mb-2" style="font-style:italic;">
+              “Finding a clear breakdown of Fundamental Rights and booking a consultation slot in one place felt super easy.”
+            </p>
+            <strong style="font-size:0.9rem;">Demo User — Aarav S.</strong>
+            <div class="text-muted" style="font-size:0.8rem;">Fictional Review · New Delhi</div>
+          </div>
+
+          <div class="card">
+            <div style="color:var(--gold-500);margin-bottom:0.75rem;">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <p class="mb-2" style="font-style:italic;">
+              “I loved how transparent the consultation fees and open time slots were before confirming my demo booking.”
+            </p>
+            <strong style="font-size:0.9rem;">Demo User — Priya M.</strong>
+            <div class="text-muted" style="font-size:0.8rem;">Fictional Review · Bengaluru</div>
+          </div>
+
+          <div class="card">
+            <div style="color:var(--gold-500);margin-bottom:0.75rem;">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="mb-2" style="font-style:italic;">
+              “The user dashboard keeps all my upcoming appointments and demo payment references neatly organized.”
+            </p>
+            <strong style="font-size:0.9rem;">Demo User — Kabir R.</strong>
+            <div class="text-muted" style="font-size:0.8rem;">Fictional Review · Mumbai</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call To Action -->
+    <section class="cta-band">
+      <div class="container">
+        <h2>Ready to Explore Legal Assistance?</h2>
+        <p>
+          Create a free account to book demo consultations, manage appointments, or learn about your rights as a citizen.
+        </p>
+        <div class="flex-gap" style="justify-content:center;">
+          <a href="login.html?tab=register" class="btn btn-gold btn-lg">Create Free Account</a>
+          <a href="contact.html" class="btn btn-outline-light btn-lg">Contact Support</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const { apiRequest, escapeHtml, formatCurrency, getInitials } = window.LawLinkerAPI;
+
+      // Hero search form redirects to hire.html with query params
+      const heroForm = document.getElementById('hero-search-form');
+      if (heroForm) {
+        heroForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const search = document.getElementById('hero-search-input').value.trim();
+          const spec = document.getElementById('hero-specialization').value;
+          const params = new URLSearchParams();
+          if (search) params.set('search', search);
+          if (spec) params.set('specialization', spec);
+          window.location.href = `hire.html${params.toString() ? `?${params.toString()}` : ''}`;
+        });
+      }
+
+      async function loadFeaturedLawyers() {
+        const container = document.getElementById('featured-lawyers');
+        try {
+          const data = await apiRequest('/lawyers?featured=true');
+          const lawyers = (data.lawyers || []).slice(0, 4);
+
+          if (lawyers.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state" style="grid-column:1 / -1;">
+                <i class="fa-solid fa-user-tie"></i>
+                <h3>No Featured Lawyers Yet</h3>
+                <p>Run <code>npm run seed</code> in the backend folder to add fictional demo profiles.</p>
+              </div>`;
+            return;
+          }
+
+          container.innerHTML = lawyers
+            .map(
+              (lawyer) => `
+              <article class="card card-hover lawyer-card">
+                <div class="lawyer-card-top">
+                  <div class="lawyer-avatar">${escapeHtml(getInitials(lawyer.name))}</div>
+                  <div>
+                    <h3 style="font-size:1.05rem;">${escapeHtml(lawyer.name)}</h3>
+                    <span class="badge badge-gold mt-1">${escapeHtml(lawyer.specialization)}</span>
+                  </div>
+                </div>
+                <div class="lawyer-meta">
+                  <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(lawyer.location)}</span>
+                  <span><i class="fa-solid fa-briefcase"></i> ${escapeHtml(lawyer.experienceYears)} yrs experience</span>
+                  <span><i class="fa-solid fa-star"></i> ${escapeHtml(lawyer.rating)} / 5 (Demo)</span>
+                </div>
+                <div class="lawyer-card-footer">
+                  <div class="fee-tag">${formatCurrency(lawyer.consultationFee)} <small>/ session</small></div>
+                  <a href="lawyer-detail.html?id=${encodeURIComponent(lawyer._id)}" class="btn btn-primary btn-sm">
+                    View Profile
+                  </a>
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        } catch (err) {
+          container.innerHTML = `
+            <div class="alert alert-warning" style="grid-column:1 / -1;">
+              <i class="fa-solid fa-plug-circle-xmark"></i>
+              <div>
+                <strong>Featured lawyers could not be loaded.</strong><br />
+                ${escapeHtml(err.message)}
+              </div>
+            </div>`;
+        }
+      }
+
+      loadFeaturedLawyers();
+    })();
+  </script>
+</body>
+</html>

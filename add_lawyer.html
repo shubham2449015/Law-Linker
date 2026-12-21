@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Lawyer Portfolio (Demo) | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <a href="hire.html" class="btn btn-outline-light btn-sm mb-2">
+          <i class="fa-solid fa-arrow-left"></i> Back to Lawyers
+        </a>
+        <h1>Add Lawyer Portfolio (Demo)</h1>
+        <p>Submit a demonstration advocate profile to appear in the Law-Linker directory marked as pending review.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="max-width:720px;">
+        <div id="auth-notice" class="hidden alert alert-info">
+          <i class="fa-solid fa-lock"></i>
+          <div>
+            Please <a href="login.html?next=add_lawyer.html" style="text-decoration:underline;font-weight:600;">sign in</a>
+            before submitting a demo lawyer profile.
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>All submitted profiles are tagged as <strong>Demo / Pending Review</strong> for educational demonstration.</div>
+        </div>
+
+        <div class="card">
+          <div id="lawyer-form-alert" class="hidden"></div>
+
+          <form id="add-lawyer-form" enctype="multipart/form-data">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="lw-name">Full Name</label>
+                <input type="text" id="lw-name" name="name" class="form-control" placeholder="e.g. Adv. Priya Sen (Demo)" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="lw-spec">Specialization</label>
+                <select id="lw-spec" name="specialization" class="form-control" required>
+                  <option value="">Select specialization</option>
+                  <option value="Criminal Law">Criminal Law</option>
+                  <option value="Civil Law">Civil Law</option>
+                  <option value="Cyber Crime">Cyber Crime</option>
+                  <option value="Family Law">Family Law</option>
+                  <option value="Corporate Law">Corporate Law</option>
+                  <option value="Property Law">Property Law</option>
+                  <option value="Consumer Law">Consumer Law</option>
+                  <option value="Constitutional Law">Constitutional Law</option>
+                  <option value="Labor & Employment">Labor &amp; Employment</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lw-qual">Qualification</label>
+              <input type="text" id="lw-qual" name="qualification" class="form-control" placeholder="e.g. LLB, Delhi University" required />
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="lw-exp">Experience (Years)</label>
+                <input type="number" id="lw-exp" name="experienceYears" class="form-control" min="0" max="70" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="lw-location">City / Location</label>
+                <input type="text" id="lw-location" name="location" class="form-control" placeholder="e.g. Pune" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="lw-phone">Phone Number</label>
+                <input type="tel" id="lw-phone" name="phone" class="form-control" placeholder="+91 90000 00000" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="lw-fee">Consultation Fee (₹)</label>
+                <input type="number" id="lw-fee" name="consultationFee" class="form-control" min="0" max="500000" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="lw-email">Email <span class="text-muted">(optional)</span></label>
+                <input type="email" id="lw-email" name="email" class="form-control" placeholder="advocate.demo@example.com" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="lw-langs">Languages <span class="text-muted">(comma-separated)</span></label>
+                <input type="text" id="lw-langs" name="languages" class="form-control" value="English, Hindi" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lw-bio">Short Bio <span class="text-muted">(optional)</span></label>
+              <textarea id="lw-bio" name="bio" class="form-control" maxlength="1000" placeholder="Briefly summarize practice areas and experience..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lw-cert">Certificate / Degree <span class="text-muted">(optional — PDF, JPG, PNG, max 5 MB)</span></label>
+              <input type="file" id="lw-cert" name="certificate" accept=".pdf,.jpg,.jpeg,.png" class="form-control" />
+            </div>
+
+            <button type="submit" id="lw-submit" class="btn btn-gold btn-block btn-lg mt-2">
+              <i class="fa-solid fa-paper-plane"></i> Submit Demo Lawyer Profile
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const { apiRequest, showAlertBox, setButtonLoading, showToast } = window.LawLinkerAPI;
+      const auth = window.LawLinkerAuth;
+
+      const notice = document.getElementById('auth-notice');
+      const alertBox = document.getElementById('lawyer-form-alert');
+      const form = document.getElementById('add-lawyer-form');
+      const btn = document.getElementById('lw-submit');
+
+      if (!auth.isLoggedIn()) {
+        notice.classList.remove('hidden');
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlertBox(alertBox, '');
+
+        if (!auth.isLoggedIn()) {
+          window.location.href = 'login.html?next=add_lawyer.html';
+          return;
+        }
+
+        const formData = new FormData(form);
+        setButtonLoading(btn, true, 'Submitting profile...');
+
+        try {
+          const data = await apiRequest('/lawyers', {
+            method: 'POST',
+            body: formData,
+          });
+          showToast('Demo lawyer profile submitted!', 'success');
+          showAlertBox(
+            alertBox,
+            `${data.message} Redirecting to Find Lawyers...`,
+            'success'
+          );
+          setTimeout(() => {
+            window.location.href = 'hire.html';
+          }, 1200);
+        } catch (err) {
+          showAlertBox(alertBox, err.message, 'danger');
+          setButtonLoading(btn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

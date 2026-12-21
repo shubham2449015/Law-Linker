@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In &amp; Register | Law-Linker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    .auth-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      max-width: 960px;
+      margin: 2.5rem auto;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-brand-panel {
+      background: linear-gradient(155deg, var(--navy-950), var(--navy-800));
+      color: var(--white);
+      padding: 3rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+      border-right: 3px solid var(--gold-500);
+    }
+    .auth-brand-panel h1 {
+      color: var(--white);
+      font-size: 2rem;
+    }
+    .auth-brand-panel ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+    .auth-brand-panel li i {
+      color: var(--gold-400);
+      margin-right: 0.5rem;
+    }
+    .auth-form-panel {
+      padding: 2.5rem 2.25rem;
+    }
+    @media (max-width: 780px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+        margin: 1.25rem auto;
+      }
+      .auth-brand-panel {
+        padding: 2rem 1.5rem;
+        border-right: none;
+        border-bottom: 3px solid var(--gold-500);
+      }
+      .auth-form-panel {
+        padding: 1.75rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="ll-navbar"></div>
+
+  <main>
+    <div class="container">
+      <div class="auth-shell">
+        <aside class="auth-brand-panel">
+          <span class="badge badge-gold" style="align-self:flex-start;">
+            <i class="fa-solid fa-lock"></i> Secure Authentication
+          </span>
+          <h1>Welcome to Law-Linker</h1>
+          <p style="color:#cbd5e1;">
+            Access your personal legal dashboard, manage demo appointments, and connect with fictional sample lawyer profiles.
+          </p>
+          <ul>
+            <li><i class="fa-solid fa-circle-check"></i> Passwords protected with bcrypt hashing</li>
+            <li><i class="fa-solid fa-circle-check"></i> Session security powered by JWT tokens</li>
+            <li><i class="fa-solid fa-circle-check"></i> Instant booking confirmations &amp; history</li>
+          </ul>
+        </aside>
+
+        <section class="auth-form-panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">
+              Sign In
+            </button>
+            <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false">
+              Create Account
+            </button>
+          </div>
+
+          <div id="auth-alert" class="hidden" role="alert"></div>
+
+          <!-- Login Form -->
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="form-control" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required autocomplete="current-password" />
+            </div>
+
+            <button type="submit" id="login-submit" class="btn btn-gold btn-block btn-lg mt-2">
+              Sign In
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="hidden" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name</label>
+              <input type="text" id="reg-name" class="form-control" placeholder="e.g. Aarav Verma" required autocomplete="name" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" class="form-control" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">Phone Number <span class="text-muted">(optional)</span></label>
+              <input type="tel" id="reg-phone" class="form-control" placeholder="+91 98765 43210" autocomplete="tel" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password</label>
+              <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required autocomplete="new-password" />
+              <span class="form-hint">Use at least 6 characters. Stored securely with bcrypt hashing.</span>
+            </div>
+
+            <button type="submit" id="reg-submit" class="btn btn-primary btn-block btn-lg mt-2">
+              Create Account
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="ll-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    (function () {
+      const { apiRequest, showAlertBox, setButtonLoading, getQueryParam, showToast } = window.LawLinkerAPI;
+      const auth = window.LawLinkerAuth;
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const alertBox = document.getElementById('auth-alert');
+
+      function getRedirectTarget() {
+        const next = getQueryParam('next');
+        if (!next) return 'dashboard.html';
+        // Allow only relative .html pages on this site (prevents open redirects and javascript:/data: XSS)
+        if (/^[a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%.-]*)?$/.test(next)) {
+          return next;
+        }
+        return 'dashboard.html';
+      }
+
+      if (auth.isLoggedIn()) {
+        window.location.href = getRedirectTarget();
+        return;
+      }
+
+      function switchTab(mode) {
+        showAlertBox(alertBox, '');
+        const isRegister = mode === 'register';
+        tabLogin.classList.toggle('active', !isRegister);
+        tabRegister.classList.toggle('active', isRegister);
+        tabLogin.setAttribute('aria-selected', String(!isRegister));
+        tabRegister.setAttribute('aria-selected', String(isRegister));
+        loginForm.classList.toggle('hidden', isRegister);
+        registerForm.classList.toggle('hidden', !isRegister);
+      }
+
+      tabLogin.addEventListener('click', () => switchTab('login'));
+      tabRegister.addEventListener('click', () => switchTab('register'));
+
+      if (getQueryParam('tab') === 'register') {
+        switchTab('register');
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlertBox(alertBox, '');
+
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        if (!email || !password) {
+          showAlertBox(alertBox, 'Please enter both your email address and password.', 'danger');
+          return;
+        }
+
+        const btn = document.getElementById('login-submit');
+        setButtonLoading(btn, true, 'Signing in...');
+
+        try {
+          const data = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: { email, password },
+          });
+          auth.saveSession(data.token, data.user);
+          showToast('Signed in successfully!', 'success');
+          window.location.href = getRedirectTarget();
+        } catch (err) {
+          showAlertBox(alertBox, err.message, 'danger');
+          setButtonLoading(btn, false);
+        }
+      });
+
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAlertBox(alertBox, '');
+
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const password = document.getElementById('reg-password').value;
+
+        if (name.length < 2) {
+          showAlertBox(alertBox, 'Please enter your full name (at least 2 characters).', 'danger');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showAlertBox(alertBox, 'Please enter a valid email address.', 'danger');
+          return;
+        }
+        if (password.length < 6) {
+          showAlertBox(alertBox, 'Password must be at least 6 characters long.', 'danger');
+          return;
+        }
+
+        const btn = document.getElementById('reg-submit');
+        setButtonLoading(btn, true, 'Creating account...');
+
+        try {
+          const data = await apiRequest('/auth/register', {
+            method: 'POST',
+            body: { name, email, phone, password },
+          });
+          auth.saveSession(data.token, data.user);
+          showToast('Account created! Welcome to Law-Linker.', 'success');
+          window.location.href = getRedirectTarget();
+        } catch (err) {
+          showAlertBox(alertBox, err.message, 'danger');
+          setButtonLoading(btn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
